@@ -1,10 +1,10 @@
 /**
  * SCRYFALL PRICE TRACKER
  * ----------------------
- * Fills in card details + prices in a "Cards" sheet based on Set Code + Collector Number,
- * and logs a snapshot of prices to a "Price History" sheet every time it runs.
+ * Fills in card details + prices in a "Cards" sheet just by entering Set Code + Collector Number,
+ * and logs "Price History" on a seperate sheet whenever you run/refresh it.
  *
- * SETUP:
+ * SETUP (more detail in the README):
  * 1. In your Google Sheet, create a tab named exactly "Cards" with this header row (row 1):
  *    Set Code | Collector Number | Name | Set Name | Rarity | Mana Cost | Type | USD | USD Foil | EUR | Last Updated
  *
@@ -27,7 +27,6 @@ const HISTORY_SHEET_NAME = "Price History";
 const HEADER_ROW = 1;
 const BATCH_SIZE = 75; // Scryfall's /cards/collection endpoint accepts up to 75 identifiers per request
 
-// Column positions in the "Cards" sheet (1-indexed, matches the header row above)
 const COL = {
   SET_CODE: 1,
   COLLECTOR_NUM: 2,
@@ -42,9 +41,6 @@ const COL = {
   LAST_UPDATED: 11
 };
 
-/**
- * Adds the "Scryfall Tools" menu when the spreadsheet is opened.
- */
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu("Scryfall Tools")
@@ -178,9 +174,8 @@ function refreshAllCards() {
   }
 }
 
-/**
- * Sets up a trigger to run refreshAllCards() automatically once a day (between 6-7am).
- */
+
+// Sets up a trigger to run refreshAllCards() automatically once a day (between 6-7am).
 function createDailyTrigger() {
   removeDailyTrigger(); // avoid duplicate triggers if run more than once
   ScriptApp.newTrigger("refreshAllCards")
@@ -191,9 +186,8 @@ function createDailyTrigger() {
   SpreadsheetApp.getUi().alert("Daily auto-refresh is set up. Prices will update every morning.");
 }
 
-/**
- * Removes any existing daily triggers for refreshAllCards().
- */
+
+// Removes any existing daily triggers for refreshAllCards().
 function removeDailyTrigger() {
   const triggers = ScriptApp.getProjectTriggers();
   triggers.forEach(function (trigger) {
